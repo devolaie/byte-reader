@@ -88,7 +88,7 @@ public final class Tokenizer{
         }
 
         private void skipWhitespace(){
-            if(pos < input.length() && Character.isWhitespace(input.charAt(pos))){
+            while(pos < input.length() && Character.isWhitespace(input.charAt(pos))){
                 pos++;
             }
         }

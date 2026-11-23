@@ -56,7 +56,7 @@ mvn test
 ## TODO
 **Known bugs**
 - [ ] `parseOrNull` discards the failure reason
-- [ ] Tokenizer skips only a single whitespace between tokens
+- [+] Tokenizer skips only a single whitespace between tokens
 - [ ] `switch` reserves a slot for its `name` field, but never writes the discriminant value into it
 - [ ] `TokenType.TILDE` is declared but `~` is never tokenized and the bitwise-NOT operator is missing
 - [ ] `U64_BE` is not implemented

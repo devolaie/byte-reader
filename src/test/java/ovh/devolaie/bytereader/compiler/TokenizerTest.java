@@ -17,6 +17,26 @@ public class TokenizerTest {
     }
 
     @Test
+    void multipleSpacesBetweenTokens(){
+        assertEquals(Tokenizer.tokenize("a+b"), Tokenizer.tokenize("a    +    b"));
+    }
+
+    @Test
+    void leadingAndTrailingWhitespace(){
+        assertEquals(Tokenizer.tokenize("a+b"), Tokenizer.tokenize("    a + b    "));
+    }
+
+    @Test
+    void mixedWhitespaceCharacters(){
+        assertEquals(Tokenizer.tokenize("a+b"), Tokenizer.tokenize("a\t+\n b"));
+    }
+
+    @Test
+    void whitespaceOnlyInput(){
+        assertEquals(List.of(new Token(TokenType.EOF, "")), Tokenizer.tokenize("    "));
+    }
+
+    @Test
     void singleIdentifier(){
         var tokens = Tokenizer.tokenize("amount");
 
