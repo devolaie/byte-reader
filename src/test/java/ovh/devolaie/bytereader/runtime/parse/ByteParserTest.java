@@ -135,8 +135,8 @@ public class ByteParserTest {
     @Test void switchCase5() {
         var def = compile("""
             [
-              {"type":"varint","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+              {"type":"varint","name":"header"},
+              {"type":"switch","name":"kind","expression":"header & 0x0F",
                "cases":{
                  "5":[{"type":"u8","name":"flags"}],
                  "6":[{"type":"skip","length":"2"},{"type":"u8","name":"flags"}]
@@ -145,15 +145,16 @@ public class ByteParserTest {
         """);
         byte[] data = {0x15, 0x03};
         var r = ByteParser.parse(def, data);
-        assertEquals(0x15, r.slots()[def.resolveSlot("sw")]);
+        assertEquals(0x15, r.slots()[def.resolveSlot("header")]);
+        assertEquals(5, r.slots()[def.resolveSlot("kind")]);
         assertEquals(3, r.slots()[def.resolveSlot("flags")]);
     }
 
     @Test void switchCase6() {
         var def = compile("""
             [
-              {"type":"varint","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+              {"type":"varint","name":"header"},
+              {"type":"switch","name":"kind","expression":"header & 0x0F",
                "cases":{
                  "5":[{"type":"u8","name":"flags"}],
                  "6":[{"type":"skip","length":"2"},{"type":"u8","name":"flags"}]
@@ -162,15 +163,16 @@ public class ByteParserTest {
         """);
         byte[] data = {0x16, (byte) 0xAA, (byte) 0xBB, 0x07};
         var r = ByteParser.parse(def, data);
-        assertEquals(0x16, r.slots()[def.resolveSlot("sw")]);
+        assertEquals(0x16, r.slots()[def.resolveSlot("header")]);
+        assertEquals(6, r.slots()[def.resolveSlot("kind")]);
         assertEquals(7, r.slots()[def.resolveSlot("flags")]);
     }
 
     @Test void switchDefault() {
         var def = compile("""
             [
-              {"type":"varint","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+              {"type":"varint","name":"header"},
+              {"type":"switch","name":"kind","expression":"header & 0x0F",
                "cases":{
                  "5":[{"type":"u8","name":"flags"}],
                  "default":[{"type":"skip","length":"1"},{"type":"u8","name":"other"}]}
@@ -179,7 +181,25 @@ public class ByteParserTest {
         """);
         byte[] data = {0x03, (byte) 0xAA, 0x42};
         var r = ByteParser.parse(def, data);
+        assertEquals(3, r.slots()[def.resolveSlot("kind")]);
         assertEquals(0x42, r.slots()[def.resolveSlot("other")]);
+    }
+
+    @Test void switchBranchCanUseDiscriminant(){
+        var def = compile("""
+            [
+              {"type":"u8","name":"header"},
+              {"type":"switch","name":"kind","expression":"header >> 4",
+               "cases":{
+                 "2":[{"type":"skip","length":"kind"},{"type":"u8","name":"v"}]
+               }}
+            ]
+        """);
+        // header=0x20 -> kind=2 -> skip 2 bytes -> v=0x09
+        byte[] data = {0x20, (byte) 0xAA, (byte) 0xBB, 0x09};
+        var r = ByteParser.parse(def, data);
+        assertEquals(2, r.slots()[def.resolveSlot("kind")]);
+        assertEquals(9, r.slots()[def.resolveSlot("v")]);
     }
 
     // repeat operator

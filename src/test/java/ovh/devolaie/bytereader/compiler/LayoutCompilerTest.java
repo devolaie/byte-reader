@@ -71,31 +71,32 @@ public class LayoutCompilerTest {
     @Test void switchBranchesShareSlots() {
         var def = compile("test", """
             [
-              {"type":"varint","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+              {"type":"varint","name":"header"},
+              {"type":"switch","name":"kind","expression":"header & 0x0F",
                "cases":{
                  "5":[{"type":"u8","name":"flags"}],
                  "6":[{"type":"u8","name":"flags"}]
                }}
             ]
         """);
-        // sw=0, flags=1
-        assertEquals(2, def.slotCount());
-        assertEquals(0, def.resolveSlot("sw"));
-        assertEquals(1, def.resolveSlot("flags"));
+        // header=0, kind=1, flags=2
+        assertEquals(3, def.slotCount());
+        assertEquals(0, def.resolveSlot("header"));
+        assertEquals(1, def.resolveSlot("kind"));
+        assertEquals(2, def.resolveSlot("flags"));
     }
 
     @Test void switchFieldItselfClaimsSlot() {
         var def = compile("test", """
             [
-              {"type":"u8","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+              {"type":"u8","name":"header"},
+              {"type":"switch","name":"kind","expression":"header & 0x0F",
                "cases":{"1":[]}}
             ]
         """);
 
-        assertEquals(1, def.slotCount());
-        assertEquals(0, def.resolveSlot("sw"));
+        assertEquals(2, def.slotCount());
+        assertEquals(1, def.resolveSlot("kind"));
     }
 
     // expr compilation / slot resolver
@@ -182,8 +183,8 @@ public class LayoutCompilerTest {
     @Test void switchCompilesToSwitchNode() {
         var def = compile("test", """
             [
-              {"type":"varint","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+              {"type":"varint","name":"header"},
+              {"type":"switch","name":"kind","expression":"header & 0x0F",
                "cases":{
                  "5":[{"type":"skip","length":"2"}],
                  "6":[{"type":"skip","length":"3"}],
@@ -192,6 +193,7 @@ public class LayoutCompilerTest {
             ]
         """);
         SwitchNode sw = (SwitchNode) def.program()[1];
+        assertEquals(def.resolveSlot("kind"), sw.switchSlot());
         assertEquals(2, sw.cases().size());
         assertEquals(1, sw.defaultCase().length);
         assertTrue(sw.cases().containsKey(5L));
@@ -199,13 +201,36 @@ public class LayoutCompilerTest {
     }
 
     @Test void switchNonIntegerCaseKeyThrows() {
-        assertThrows(CompileException.class, () -> compile("test", """
+        CompileException ex = assertThrows(CompileException.class, () -> compile("test", """
             [
-              {"type":"varint","name":"sw"},
-              {"type":"switch","name":"sw","expression":"sw",
+              {"type":"varint","name":"header"},
+              {"type":"switch","name":"kind","expression":"header",
                "cases":{"abc":[]}}
             ]
         """));
+
+        assertTrue(ex.getMessage().contains("must be an integer"));
+    }
+
+    @Test void switchNameReusingEarlierFieldThrows(){
+        CompileException ex = assertThrows(CompileException.class, () -> compile("test", """
+            [
+              {"type":"varint","name":"sw"},
+              {"type":"switch","name":"sw","expression":"sw & 0x0F",
+               "cases":{"1":[]}}
+            ]
+        """));
+        assertTrue(ex.getMessage().contains("duplicate field"));
+    }
+
+    @Test void switchExpressionCannotReferenceOwnName(){
+        CompileException ex = assertThrows(CompileException.class, () -> compile("test", """
+            [
+              {"type":"switch","name":"kind","expression":"kind & 0x0F",
+               "cases":{"1":[]}}
+            ]
+        """));
+        assertTrue(ex.getMessage().contains("used before definition"));
     }
 
     @Test
@@ -332,8 +357,8 @@ public class LayoutCompilerTest {
             [
               {"type":"varint","name":"n"},
               {"type":"repeat","count":"n","collect":"x","body":[
-                {"type":"u8","name":"kind"},
-                {"type":"switch","name":"kind","expression":"kind",
+                {"type":"u8","name":"header"},
+                {"type":"switch","name":"kind","expression":"header",
                  "cases":{
                    "1":[{"type":"varint","name":"x"}],
                    "2":[{"type":"varint","name":"x"}]
@@ -368,8 +393,8 @@ public class LayoutCompilerTest {
             [
               {"type":"varint","name":"n"},
               {"type":"repeat","count":"n","body":[
-                {"type":"u8","name":"kind"},
-                {"type":"switch","name":"kind","expression":"kind",
+                {"type":"u8","name":"header"},
+                {"type":"switch","name":"kind","expression":"header",
                  "cases":{
                    "1":[{"type":"repeat","count":"m","body":[{"type":"varint","name":"inner"}]}]
                  }}
@@ -418,8 +443,8 @@ public class LayoutCompilerTest {
               {"type": "varint", "name": "sourceId"},
               {
                 "type": "switch",
-                "name": "switchVal",
-                "expression": "switchVal & 0x0F",
+                "name": "kind",
+                "expression": "sourceId & 0x0F",
                 "cases": {
                   "5": [{"type": "skip", "length": "12"}],
                   "6": [{"type": "skip", "length": "10"}],
@@ -428,11 +453,11 @@ public class LayoutCompilerTest {
               }
             ]
         """);
-        // length, tag, sourceId, switchVal
+        // length, tag, sourceId, kind
         assertEquals(4, def.slotCount());
         assertEquals(0, def.resolveSlot("length"));
         assertEquals(1, def.resolveSlot("tag"));
         assertEquals(2, def.resolveSlot("sourceId"));
-        assertEquals(3, def.resolveSlot("switchVal"));
+        assertEquals(3, def.resolveSlot("kind"));
     }
 }
