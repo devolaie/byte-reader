@@ -58,6 +58,29 @@ public class ByteParserTestExtensionOne {
         assertThrows(ByteParseException.class, () -> ByteParser.parse(def, data));
     }
 
+    // u64be
+    @Test void readU64Be(){
+        var def = compile("""
+            [{"type":"u64_be","name":"v"}]
+        """);
+        // bytes:: 01 23 45 67 89 AB CD EF -> BE:: 0x0123456789ABCDEF
+        byte[] data = {0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xAB, (byte) 0xCD, (byte) 0xEF};
+        var r = ByteParser.parse(def, data);
+        assertEquals(0x0123456789ABCDEFL, r.slots()[def.resolveSlot("v")]);
+    }
+
+    @Test void reverseU64BeEndsAtCursor(){
+        var def = compile("""
+            [
+              {"type":"skip", "length":"8"},
+              {"type":"reverse", "body":[{"type":"u64_be","name":"v"}]}
+            ]
+        """);
+        byte[] data = {0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xAB, (byte) 0xCD, (byte) 0xEF};
+        var r = ByteParser.parse(def, data);
+        assertEquals(0x0123456789ABCDEFL, r.slots()[def.resolveSlot("v")]);
+    }
+
     // peek
 
     @Test void peekDoesNotAdvanceCursor() {

@@ -104,7 +104,11 @@ public final class ByteParser {
                 ctx.pos += 8;
                 if(slot >= 0) ctx.slots[slot] = v;
             }
-            case U64_BE -> throw new ByteParseException("U64_BE to be implemented");
+            case U64_BE -> {
+                long v = PrimitiveReader.u64be(ctx.data, ctx.pos);
+                ctx.pos += 8;
+                if(slot >= 0) ctx.slots[slot] = v;
+            }
             case VARINT -> {
                 var r = PrimitiveReader.varint(ctx.data, ctx.pos);
                 ctx.pos += r.bytesConsumed();
@@ -165,7 +169,11 @@ public final class ByteParser {
                 ctx.pos -= 8;
                 if(slot >= 0) ctx.slots[slot] = v;
             }
-            case U64_BE -> throw new ByteParseException("U64_BE to be implemented");
+            case U64_BE -> {
+                long v = PrimitiveReader.u64be(ctx.data, ctx.pos - 8);
+                ctx.pos -= 8;
+                if(slot >= 0) ctx.slots[slot] = v;
+            }
             case VARINT -> {
                 var r = PrimitiveReader.varintBack(ctx.data, ctx.pos);
                 ctx.pos -= r.bytesConsumed();

@@ -51,6 +51,32 @@ public class PrimitiveReaderTest {
                 }, 0));
     }
 
+    @Test void u64be(){
+        long expected = 0x0123456789ABCDEFL;
+        byte[] data = new byte[]{
+                0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xAB, (byte) 0xCD, (byte) 0xEF
+        };
+        assertEquals(expected, PrimitiveReader.u64be(data, 0));
+    }
+
+    @Test void u64beFromOffset(){
+        long expected = 0x0123456789ABCDEFL;
+        byte[] data = new byte[]{
+                0, 0, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xAB, (byte) 0xCD, (byte) 0xEF
+        };
+        assertEquals(expected, PrimitiveReader.u64be(data, 2));
+    }
+
+    @Test void u64beTopBitSet(){
+        byte[] data = new byte[]{(byte) 0x80, 0, 0, 0, 0, 0, 0, 0};
+        assertEquals(Long.MIN_VALUE, PrimitiveReader.u64be(data, 0));
+    }
+
+    @Test void u64beTruncatedThrows(){
+        assertThrows(ByteParseException.class,
+                () -> PrimitiveReader.u64be(new byte[7], 0));
+    }
+
     @Test void truncatedFixedWidthThrows() {
         assertThrows(ByteParseException.class,
                 () -> PrimitiveReader.u32le(new byte[]{0x01, 0x02}, 0));
