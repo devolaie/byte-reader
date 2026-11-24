@@ -14,7 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ByteParserTestExtensionOne {
+public class ByteParserExtensionOneTest {
     private static final JsonMapper MAPPER = JsonMapper.builder().enable(JsonReadFeature.ALLOW_HEXADECIMAL_NUMBERS).build();
 
     private static CompiledLayout compile(String json) {
