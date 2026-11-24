@@ -60,6 +60,7 @@ public final class Tokenizer{
                 case '/' -> new Token(TokenType.SLASH, "/");
                 case '%' -> new Token(TokenType.PERCENT, "%");
                 case '^' -> new Token(TokenType.CARET, "^");
+                case '~' -> new Token(TokenType.TILDE, "~");
                 case '(' -> new Token(TokenType.LPAREN, "(");
                 case ')' -> new Token(TokenType.RPAREN, ")");
                 case '&' -> peek('&') ? new Token(TokenType.AMP_AMP, "&&") : new Token(TokenType.AMP, "&");

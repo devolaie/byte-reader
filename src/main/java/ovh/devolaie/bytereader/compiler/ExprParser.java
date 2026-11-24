@@ -181,6 +181,12 @@ public final class ExprParser {
             s.consume();
             return new RawUnary(UnaryOp.NEG, parseUnary(s));
         }
+
+        if(s.check(TokenType.TILDE)){
+            s.consume();
+            return new RawUnary(UnaryOp.BITWISE_NOT, parseUnary(s));
+        }
+
         return parsePrimary(s);
     }
 

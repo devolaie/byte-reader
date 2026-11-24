@@ -20,6 +20,7 @@ public final class ExprEval {
         return switch(op){
             case UnaryOp.NEG -> -v;
             case UnaryOp.LOGICAL_NOT -> v == 0 ? 1 : 0;
+            case UnaryOp.BITWISE_NOT -> ~v;
         };
     }
 

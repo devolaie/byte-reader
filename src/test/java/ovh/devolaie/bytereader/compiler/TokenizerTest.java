@@ -253,6 +253,17 @@ public class TokenizerTest {
     }
 
     @Test
+    void tilde(){
+        var tokens = Tokenizer.tokenize("~a");
+
+        assertEquals(List.of(
+                new Token(TokenType.TILDE, "~"),
+                new Token(TokenType.IDENTIFIER, "a"),
+                new Token(TokenType.EOF, "")
+        ), tokens);
+    }
+
+    @Test
     void shiftLeft(){
         var tokens = Tokenizer.tokenize("a << 3");
 
