@@ -44,7 +44,7 @@ public final class ByteParser {
             case ReadPrimitive(var type, int slot, int flags) -> executeRead(ctx, type, slot);
             case SkipNode(CompiledExpr count) -> executeSkip(ctx, count);
             case AnchorNode(byte[] anchor, ExecutionNode[] then, int maxScan, int statusSlot) -> executeAnchor(ctx, anchor, then, maxScan, statusSlot);
-            case SwitchNode(var switchSlot, var disc, var cases, var def) -> executeSwitch(ctx, disc, cases, def);
+            case SwitchNode(var switchSlot, var disc, var cases, var def) -> executeSwitch(ctx, switchSlot, disc, cases, def);
             case RepeatNode(var count, var body, var collectSlots) -> executeRepeat(ctx, count, body, collectSlots);
             case PeekNode(ExecutionNode[] body) -> executePeek(ctx, body);
             case ReverseNode(ExecutionNode[] body) -> executeReverse(ctx, body);
@@ -104,7 +104,11 @@ public final class ByteParser {
                 ctx.pos += 8;
                 if(slot >= 0) ctx.slots[slot] = v;
             }
-            case U64_BE -> throw new ByteParseException("U64_BE to be implemented");
+            case U64_BE -> {
+                long v = PrimitiveReader.u64be(ctx.data, ctx.pos);
+                ctx.pos += 8;
+                if(slot >= 0) ctx.slots[slot] = v;
+            }
             case VARINT -> {
                 var r = PrimitiveReader.varint(ctx.data, ctx.pos);
                 ctx.pos += r.bytesConsumed();
@@ -165,7 +169,11 @@ public final class ByteParser {
                 ctx.pos -= 8;
                 if(slot >= 0) ctx.slots[slot] = v;
             }
-            case U64_BE -> throw new ByteParseException("U64_BE to be implemented");
+            case U64_BE -> {
+                long v = PrimitiveReader.u64be(ctx.data, ctx.pos - 8);
+                ctx.pos -= 8;
+                if(slot >= 0) ctx.slots[slot] = v;
+            }
             case VARINT -> {
                 var r = PrimitiveReader.varintBack(ctx.data, ctx.pos);
                 ctx.pos -= r.bytesConsumed();
@@ -235,8 +243,11 @@ public final class ByteParser {
     }
 
     // SwitchNode
-    private static void executeSwitch(ParseContext ctx, CompiledExpr discriminant, Map<Long, ExecutionNode[]> cases, ExecutionNode[] defaultCase){
+    private static void executeSwitch(ParseContext ctx, int switchSlot, CompiledExpr discriminant, Map<Long, ExecutionNode[]> cases, ExecutionNode[] defaultCase){
         long value = ExprEval.eval(discriminant, ctx.slots);
+
+        ctx.slots[switchSlot] = value;
+
         ExecutionNode[] branch = cases.get(value);
         if(branch == null)
             branch = defaultCase;

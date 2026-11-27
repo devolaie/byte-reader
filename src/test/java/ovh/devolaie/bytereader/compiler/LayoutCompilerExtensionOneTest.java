@@ -12,7 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class LayoutCompilerTestExtensionOne {
+public class LayoutCompilerExtensionOneTest {
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private static CompiledLayout compile(String json) {

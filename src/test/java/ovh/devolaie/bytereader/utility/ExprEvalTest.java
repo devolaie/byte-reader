@@ -44,6 +44,12 @@ public class ExprEvalTest {
         assertEquals(-5, ExprEval.eval(expr, new long[0]));
     }
 
+    @Test
+    void handBuiltBitwiseNot(){
+        CompiledExpr expr = new UnaryExpr(UnaryOp.BITWISE_NOT, new LiteralExpr(0));
+        assertEquals(-1, ExprEval.eval(expr, new long[0]));
+    }
+
     // helpers
 
     // name to slot mapping
@@ -148,6 +154,11 @@ public class ExprEvalTest {
     @Test void unaryNeg()        { assertEquals(-5, eval("-x", 5)); }
     @Test void unaryNotZero()    { assertEquals(1,  eval("!x", 0)); }
     @Test void unaryNotNonzero() { assertEquals(0,  eval("!x", 5)); }
+
+    @Test void unaryBitwiseNot() { assertEquals(~0x0FL, eval("~x", 0x0F)); }
+    @Test void unaryDoubleBitwiseNot() { assertEquals(0x1234, eval("~~x", 0x1234)); }
+    @Test void bitwiseNotClearsMask() { assertEquals(0xA0, eval("x & ~0x0F", 0xAB)); }
+    @Test void bitwiseNotByteWidth() { assertEquals(0xF0, eval("~x & 0xFF", 0x0F)); }
 
     @Test void unaryDoubleNeg() {
         assertEquals(5, eval("- -x", 5));

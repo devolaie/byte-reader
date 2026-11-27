@@ -65,6 +65,15 @@ public final class PrimitiveReader {
                 | (data[pos + 3] & 0xFFL);
     }
 
+    public static long u64be(byte[] data, int pos){
+        require(data, pos, 8);
+        long v = 0;
+        for(int i = 0; i < 8; i++){
+            v = (v << 8) | (data[pos + i] & 0xFFL);
+        }
+        return v;
+    }
+
     // varint -- LEB128 | unsigned | up to 64 bits
     public static VarintResult varint(byte[] data, int pos){
         long value = 0L;

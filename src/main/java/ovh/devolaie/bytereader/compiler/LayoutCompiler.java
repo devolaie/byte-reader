@@ -65,8 +65,8 @@ public final class LayoutCompiler {
                 yield new AnchorNode(anchorBytes, compiledThen, maxScan, statusSlot);
             }
             case SwitchDesc(String name, String expr, var cases, var def) -> {
-                int switchSlot = ctx.assignOrReuse(name);
                 CompiledExpr discriminant = compileExprString(expr, ctx);
+                int switchSlot = ctx.assignStrict(name);
 
                 Map<Long, ExecutionNode[]> compiledCases = new LinkedHashMap<>();
                 for(Map.Entry<String, List<DescNode>> entry : cases.entrySet()){

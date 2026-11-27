@@ -217,6 +217,21 @@ public class ExprParserTest {
         assertEquals(UnaryOp.NEG, ((RawUnary) tree.right()).op());
     }
 
+    @Test
+    void unaryBitwiseNot(){
+        RawUnary tree = (RawUnary) parse("~x");
+        assertEquals(UnaryOp.BITWISE_NOT, tree.op());
+        assertEquals(new UnresolvedRef("x"), tree.operand());
+    }
+
+    @Test
+    void bitwiseNotBindsTighterThanAnd(){
+        RawBinary tree = (RawBinary) parse("~a & b");
+        assertEquals(BinOp.AND, tree.op());
+        assertEquals(UnaryOp.BITWISE_NOT, ((RawUnary) tree.left()).op());
+        assertEquals(new UnresolvedRef("b"), tree.right());
+    }
+
     // test expressions
 
     @Test

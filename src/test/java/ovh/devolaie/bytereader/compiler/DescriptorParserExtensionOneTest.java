@@ -10,7 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DescriptorParserTestExtensionOne {
+public class DescriptorParserExtensionOneTest {
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private static DescNode parse(String json) throws Exception {
